@@ -1,0 +1,14 @@
+<nav class="navbar">
+  <a href="{{ .Site.BaseURL }}" class="nav-logo">
+    <span class="dot"></span>
+    AgentHub
+  </a>
+  <ul class="nav-links">
+    <li><a href="#browse" class="hide-mobile">Browse</a></li>
+    <li><a href="#leaderboard" class="hide-mobile">Leaderboard</a></li>
+    <li><a href="{{ .Site.Params.repoURL }}" target="_blank">GitHub</a></li>
+    <li>
+      <a href="{{ .Site.Params.submitURL }}" class="btn btn-primary" target="_blank">Publish</a>
+    </li>
+  </ul>
+</nav>

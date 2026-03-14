@@ -1,0 +1,177 @@
+name: Process Agent Submission
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  process:
+    if: contains(github.event.issue.labels.*.name, 'agent-submission')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Parse and add agent
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+
+            // Parse form fields from issue body
+            function parseField(label) {
+              const regex = new RegExp(`### ${label}\\s*\\n\\s*([\\s\\S]*?)(?=\\n###|$)`, 'i');
+              const match = body.match(regex);
+              if (!match) return '';
+              return match[1].trim().replace(/^_No response_$/i, '');
+            }
+
+            const name = parseField('Agent Name');
+            const description = parseField('Description');
+            const categoryRaw = parseField('Category');
+            const sourceTypeRaw = parseField('Source Type');
+            const sourceUrl = parseField('Source URL');
+            const dockerImage = parseField('Docker Image \\(optional\\)');
+            const installCommand = parseField('Install Command');
+            const tagsRaw = parseField('Tags');
+
+            // Validate required fields
+            const missing = [];
+            if (!name) missing.push('Agent Name');
+            if (!description) missing.push('Description');
+            if (!sourceUrl) missing.push('Source URL');
+            if (!installCommand) missing.push('Install Command');
+
+            if (missing.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `❌ **Submission failed — missing required fields:**\n\n${missing.map(f => `- ${f}`).join('\n')}\n\nPlease edit your issue to include these fields and re-submit.`
+              });
+              core.setFailed(`Missing fields: ${missing.join(', ')}`);
+              return;
+            }
+
+            // Map category
+            const categoryMap = {
+              'Kubernetes Bots': 'kubernetes',
+              'Chatbots & Assistants': 'chatbot',
+              'DevOps Agents': 'devops',
+              'Data & Analytics': 'data',
+              'Security Agents': 'security',
+              'Coding Assistants': 'coding',
+              'MCP Servers': 'mcp',
+              'Other': 'other'
+            };
+            const category = categoryMap[categoryRaw] || 'other';
+
+            // Map source type
+            const sourceTypeMap = {
+              'GitHub Repo': 'github_repo',
+              'Docker Image': 'docker_image',
+              'Helm Chart': 'helm_chart',
+              'npm Package': 'npm_package',
+              'pip Package': 'pip_package',
+              'Raw YAML': 'raw_yaml'
+            };
+            const sourceType = sourceTypeMap[sourceTypeRaw] || 'github_repo';
+
+            // Generate ID and slug
+            const id = Math.random().toString(36).substring(2, 10);
+            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+            // Parse tags
+            const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim().toLowerCase()).filter(Boolean) : [];
+
+            // Read current agents.json (Hugo data dir)
+            const data = JSON.parse(fs.readFileSync('data/agents.json', 'utf8'));
+
+            // Check for duplicate slugs
+            if (data.agents.some(a => a.slug === slug)) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `❌ **Submission failed — an agent with the slug \`${slug}\` already exists.**\n\nPlease choose a different name.`
+              });
+              core.setFailed(`Duplicate slug: ${slug}`);
+              return;
+            }
+
+            // Build agent object
+            const agent = {
+              id,
+              name,
+              slug,
+              author: issue.user.login,
+              author_github: `https://github.com/${issue.user.login}`,
+              description,
+              category,
+              tags,
+              source_type: sourceType,
+              source_url: sourceUrl,
+              docker_image: dockerImage || '',
+              install_command: installCommand,
+              downloads: 0,
+              stars: 0,
+              submitted_at: new Date().toISOString(),
+              verified: false,
+              featured: false
+            };
+
+            // Append agent and update stats
+            data.agents.push(agent);
+            data.stats.total_agents = data.agents.length;
+            data.stats.last_updated = new Date().toISOString();
+
+            // Write updated agents.json
+            fs.writeFileSync('data/agents.json', JSON.stringify(data, null, 2) + '\n');
+
+            // Export for commit step
+            core.exportVariable('AGENT_NAME', name);
+            core.exportVariable('AGENT_SLUG', slug);
+            core.exportVariable('ISSUE_NUMBER', issue.number.toString());
+
+      - name: Commit changes
+        run: |
+          git config user.name "AgentHub Bot"
+          git config user.email "bot@agenthub.dev"
+          git add data/agents.json
+          git commit -m "🤖 Add agent: $AGENT_NAME"
+          git push
+
+      - name: Comment and close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issueNumber = parseInt(process.env.ISSUE_NUMBER);
+            const agentName = process.env.AGENT_NAME;
+            const slug = process.env.AGENT_SLUG;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: `✅ **${agentName}** has been added to AgentHub!\n\n🔗 [View it live](https://professorseb.github.io/agenthub/#${slug})\n\nYour agent will appear on the site within a few minutes after the deploy completes. Thanks for contributing! 🚀`
+            });
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              labels: ['approved']
+            });
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              state: 'closed'
+            });

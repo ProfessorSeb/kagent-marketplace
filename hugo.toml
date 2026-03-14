@@ -1,0 +1,19 @@
+baseURL = "https://professorseb.github.io/agenthub/"
+languageCode = "en-us"
+title = "AgentHub — Discover & Publish AI Agents"
+
+[params]
+  description = "A community-driven hub to publish, discover, and rank AI agents and Kubernetes bots. Ship your agent in 60 seconds."
+  repoURL = "https://github.com/professorSeb/agenthub"
+  submitURL = "https://github.com/professorSeb/agenthub/issues/new?template=submit-agent.yml"
+
+[build]
+  [build.buildStats]
+    enable = false
+
+[taxonomies]
+
+[minify]
+  [minify.tdewolff]
+    [minify.tdewolff.html]
+      keepWhitespace = false

@@ -1,0 +1,118 @@
+name: "\U0001F916 Submit an Agent"
+description: "Publish your AI agent or Kubernetes bot to AgentHub in under 60 seconds."
+title: "[Agent Submission] "
+labels: ["agent-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Publish your agent to AgentHub
+        Fill out the form below and we'll add your agent to the registry automatically.
+
+  - type: input
+    id: agent_name
+    attributes:
+      label: Agent Name
+      description: A human-readable name for your agent.
+      placeholder: "e.g. KubeWatch AI"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: One paragraph explaining what your agent does, what problem it solves, and who it's for.
+      placeholder: "An intelligent Kubernetes operator that monitors cluster health..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Choose the category that best fits your agent.
+      options:
+        - Kubernetes Bots
+        - Chatbots & Assistants
+        - DevOps Agents
+        - Data & Analytics
+        - Security Agents
+        - Coding Assistants
+        - MCP Servers
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source_type
+    attributes:
+      label: Source Type
+      description: How is your agent distributed?
+      options:
+        - GitHub Repo
+        - Docker Image
+        - Helm Chart
+        - npm Package
+        - pip Package
+        - Raw YAML
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: Source URL
+      description: Link to the source code or package registry.
+      placeholder: "https://github.com/username/repo"
+    validations:
+      required: true
+
+  - type: input
+    id: docker_image
+    attributes:
+      label: Docker Image (optional)
+      description: Container image reference, if applicable.
+      placeholder: "ghcr.io/username/image:tag"
+    validations:
+      required: false
+
+  - type: input
+    id: install_command
+    attributes:
+      label: Install Command
+      description: The one-liner command to install or run your agent.
+      placeholder: "kubectl apply -f https://... or docker run ... or pip install ..."
+    validations:
+      required: true
+
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Comma-separated lowercase tags for discoverability.
+      placeholder: "kubernetes, monitoring, auto-remediation"
+    validations:
+      required: false
+
+  - type: input
+    id: demo_url
+    attributes:
+      label: Demo URL (optional)
+      description: Link to a live demo, video, or documentation.
+      placeholder: "https://..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Submission Checklist
+      description: Please confirm the following before submitting.
+      options:
+        - label: This agent is open-source or publicly available
+          required: true
+        - label: The repository or package has install/usage instructions
+          required: true
+        - label: I agree to the AgentHub community guidelines
+          required: true

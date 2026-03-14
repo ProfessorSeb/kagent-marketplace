@@ -1,0 +1,40 @@
+{{ define "main" }}
+
+{{ partial "hero.html" . }}
+
+<!-- Browse Section -->
+<section id="browse" class="container search-section">
+  <div class="search-bar">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="search-input" placeholder="Search agents by name, description, tags, or author..." aria-label="Search agents">
+  </div>
+  <div class="category-filters" id="category-filters"></div>
+  <div class="sort-tabs" id="leaderboard">
+    <button class="sort-tab active" data-sort="trending">&#128293; Trending</button>
+    <button class="sort-tab" data-sort="downloads">&#11015;&#65039; Top Downloads</button>
+    <button class="sort-tab" data-sort="stars">&#11088; Top Rated</button>
+    <button class="sort-tab" data-sort="newest">&#127381; Newest</button>
+  </div>
+</section>
+
+<!-- Agent Grid -->
+<section class="container">
+  <div class="agent-grid" id="agent-grid"></div>
+  <div class="no-results" id="no-results" style="display:none;">
+    <h3>No agents found</h3>
+    <p>Try a different search or category filter.</p>
+  </div>
+</section>
+
+{{ partial "submit.html" . }}
+{{ partial "modal.html" . }}
+
+{{ end }}
+
+{{ define "scripts" }}
+<!-- Inject agents data from Hugo data file -->
+<script>
+  const DATA = {{ .Site.Data.agents | jsonify | safeJS }};
+</script>
+<script src="{{ "js/app.js" | relURL }}"></script>
+{{ end }}

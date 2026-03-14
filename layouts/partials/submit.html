@@ -1,0 +1,22 @@
+<section class="submit-section container" id="submit">
+  <div class="submit-glow"></div>
+  <h2>Publish your agent</h2>
+  <p>Three ways to get your agent on AgentHub.</p>
+  <div class="submit-methods">
+    <a href="{{ .Site.Params.submitURL }}" target="_blank" class="method-card">
+      <div class="method-icon">&#128221;</div>
+      <h3>Fill a Form</h3>
+      <p>Open a GitHub Issue with our template. Takes 60 seconds.</p>
+    </a>
+    <a href="{{ .Site.Params.repoURL }}" target="_blank" class="method-card">
+      <div class="method-icon">&#128194;</div>
+      <h3>Open a PR</h3>
+      <p>Fork the repo, add an agent.yaml to /submissions/, and open a pull request.</p>
+    </a>
+    <a href="{{ .Site.Params.submitURL }}" target="_blank" class="method-card">
+      <div class="method-icon">&#128051;</div>
+      <h3>Docker Image</h3>
+      <p>Just paste your Docker image reference in the form.</p>
+    </a>
+  </div>
+</section>
